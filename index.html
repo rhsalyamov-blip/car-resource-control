@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Контроль ресурса автомобиля</title>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script defer src="script.js"></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Локальный журнал эксплуатации</p>
+        <h1>Контроль ресурса автомобиля</h1>
+      </div>
+      <div class="header-actions" aria-label="Экспорт и импорт">
+        <button class="icon-button" id="exportJsonBtn" type="button" title="Экспорт JSON" aria-label="Экспорт JSON">JSON</button>
+        <button class="icon-button" id="importJsonBtn" type="button" title="Импорт JSON" aria-label="Импорт JSON">↥</button>
+        <button class="icon-button" id="exportExcelBtn" type="button" title="Экспорт Excel" aria-label="Экспорт Excel">XLS</button>
+        <button class="icon-button" id="exportPdfBtn" type="button" title="Экспорт PDF" aria-label="Экспорт PDF">PDF</button>
+        <input class="visually-hidden" id="importFile" type="file" accept="application/json,.json">
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel entry-panel" aria-labelledby="formTitle">
+        <div class="section-title">
+          <div>
+            <p class="eyebrow">Новая запись</p>
+            <h2 id="formTitle">Данные поездки</h2>
+          </div>
+          <span class="pill" id="modePill">Создание</span>
+        </div>
+
+        <form id="entryForm" novalidate>
+          <div class="form-grid">
+            <label>
+              <span>Марка</span>
+              <input id="brand" name="brand" type="text" autocomplete="off" required placeholder="Toyota">
+            </label>
+            <label>
+              <span>Модель</span>
+              <input id="model" name="model" type="text" autocomplete="off" required placeholder="Camry">
+            </label>
+            <label>
+              <span>Госномер</span>
+              <input id="plate" name="plate" type="text" autocomplete="off" required placeholder="A123BC">
+            </label>
+            <label>
+              <span>Дата</span>
+              <input id="date" name="date" type="date" required>
+            </label>
+            <label>
+              <span>Начальный пробег, км</span>
+              <input id="startMileage" name="startMileage" type="number" min="0" step="0.1" required>
+            </label>
+            <label>
+              <span>Текущий пробег, км</span>
+              <input id="currentMileage" name="currentMileage" type="number" min="0" step="0.1" required>
+            </label>
+            <label>
+              <span>Топливо, л</span>
+              <input id="fuelLiters" name="fuelLiters" type="number" min="0" step="0.01" required>
+            </label>
+            <label>
+              <span>Средняя скорость, км/ч</span>
+              <input id="avgSpeed" name="avgSpeed" type="number" min="0" step="0.1" required>
+            </label>
+            <label>
+              <span>Цена топлива</span>
+              <input id="fuelPrice" name="fuelPrice" type="number" min="0" step="0.01" required>
+            </label>
+          </div>
+
+          <div class="message" id="message" role="status" aria-live="polite"></div>
+
+          <div class="form-actions">
+            <button class="primary" id="calculateBtn" type="button">Рассчитать</button>
+            <button class="primary" id="saveBtn" type="submit">Сохранить</button>
+            <button class="ghost" id="clearFormBtn" type="button">Очистить</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="results-grid" aria-label="Результаты расчета">
+        <article class="metric-card">
+          <span>Пробег</span>
+          <strong id="mileageResult">0 км</strong>
+        </article>
+        <article class="metric-card">
+          <span>Моточасы</span>
+          <strong id="engineHoursResult">0 ч</strong>
+        </article>
+        <article class="metric-card">
+          <span>Расход</span>
+          <strong id="consumptionResult">0 л/100 км</strong>
+        </article>
+        <article class="metric-card">
+          <span>Израсходовано</span>
+          <strong id="spentFuelResult">0 л</strong>
+        </article>
+        <article class="metric-card">
+          <span>Стоимость</span>
+          <strong id="fuelCostResult">0</strong>
+        </article>
+      </section>
+
+      <section class="panel history-panel" aria-labelledby="historyTitle">
+        <div class="section-title history-title">
+          <div>
+            <p class="eyebrow">История</p>
+            <h2 id="historyTitle">Записи эксплуатации</h2>
+          </div>
+          <div class="history-tools">
+            <input id="searchInput" type="search" placeholder="Поиск по авто или номеру" aria-label="Поиск по истории">
+            <button class="danger" id="clearHistoryBtn" type="button">Очистить историю</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Дата</th>
+                <th>Автомобиль</th>
+                <th>Пробег</th>
+                <th>Моточасы</th>
+                <th>Топливо</th>
+                <th>Расход</th>
+                <th>Стоимость</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+          <div class="empty-state" id="emptyState">Пока нет записей. Добавьте первую поездку выше.</div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
